@@ -1,0 +1,135 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "LWXGL",
+  "projectDescription": "A lightweight C/C++ shared library that provides a simple X11-based windowing, UI widgets, image/sprite rendering, and event handling API for Linux desktop applications.",
+  "theme": "aspen",
+  "primaryColor": "#3B82F6",
+  "lightColor": "#93C5FD",
+  "darkColor": "#1D4ED8",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/window-lifecycle",
+              "concepts/color-palette",
+              "concepts/element-system"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/ui-widgets",
+              "guides/image-canvas",
+              "guides/input-events",
+              "guides/modals-overlays"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Window",
+            "pages": [
+              "api/window"
+            ]
+          },
+          {
+            "group": "Elements",
+            "pages": [
+              "api/elements-text-rect",
+              "api/elements-button-input-checkbox",
+              "api/elements-image-canvas",
+              "api/elements-console"
+            ]
+          },
+          {
+            "group": "Events & Input",
+            "pages": [
+              "api/events",
+              "api/input-query"
+            ]
+          },
+          {
+            "group": "Primitives & Palette",
+            "pages": [
+              "api/primitives",
+              "api/palette"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Single-header C API exposable to C and C++ programs",
+    "Fixed 16-color palette with runtime palette modification",
+    "Built-in UI widgets: buttons, text labels, input fields, checkboxes, consoles, rectangles",
+    "Image canvas with direct pixel manipulation and dirty-pixel optimization",
+    "Sprite rendering with RLE-encoded sprite strings and configurable scale",
+    "Primitive drawing: rectangles, circles, and lines drawn into image canvases",
+    "Event system with keyboard, mouse-click, mouse-motion, and window-close callbacks",
+    "FPS-capped game/app loop helper (GSimpleWindowLoop)",
+    "Built-in modal dialog support (info and confirm dialogs)",
+    "Debug overlay showing live FPS and frame-time metrics (toggle with F12)",
+    "Element visibility toggle and bounds modification at runtime",
+    "Compiled as a shared library (.so) — link any C/C++ project with -lLWXGL"
+  ],
+  "publicApiSurface": [
+    "GCreateWindow(int w, int h, const char* name, int bgcol) -> int",
+    "GTerminateWindow()",
+    "GWindowShouldClose() -> int",
+    "GHandleWindowEvents()",
+    "GRenderWindow()",
+    "GDeleteWindow()",
+    "GSimpleWindowLoop(int target_fps, void (*on_every)(int))",
+    "GCreateText(int id, int x, int y, int color, const char* text)",
+    "GCreateButton(int id, int x, int y, int w, int h, int u, int hvr, int p, const char* label, void (*onclick)(void))",
+    "GCreateInput(int id, int x, int y, int w, int h, int u, int hvr, int max)",
+    "GGetInput(int id) -> char*",
+    "GCreateRect(int id, int x, int y, int w, int h, int fg, int bg)",
+    "GCreateImage(int id, int x, int y, int w, int h)",
+    "GGetImageData(int id) -> unsigned char*",
+    "GUpdateImage(int id)",
+    "GClearImage(int id, int c)",
+    "GCreateCheckbox(int id, int x, int y, int size, int cb_col, int txt_col, const char* label)",
+    "GGetCheckbox(int id) -> int",
+    "GCreateConsole(int id, int x, int y, int cols, int rows, int clr)",
+    "GConsolePrint(int id, const char* format, ...)",
+    "GConsoleClear(int id)",
+    "GPrimitiveRect(int id, int x, int y, int w, int h, int fg, int bg)",
+    "GPrimitiveCircle(int id, int cx, int cy, int r, int fg, int bg)",
+    "GPrimitiveLine(int id, int x1, int y1, int x2, int y2, int color)",
+    "GPrimitiveSprite(int id, int sx, int sy, int color, const char* sprite, int scale)",
+    "GDeleteElement(int index)",
+    "GElemModifyBounds(int id, int x, int y, int w, int h)",
+    "GElemSetVisible(int id, int visible)",
+    "GElemInside(int id) -> int",
+    "GEventAttachKey(void (*Key)(int key))",
+    "GEventAttachClick(void (*Click)(int x, int y, int btn))",
+    "GEventAttachDelete(int (*on_exit)())",
+    "GQueryMouse(int* x, int* y, int* btn)",
+    "GQueryKeyboard() -> unsigned char*",
+    "GQueryKeyDown(int ch) -> int",
+    "GSpawnModal(int type, const char* msg, void (*on_confirm)())",
+    "GQueryModalOpen() -> int",
+    "GPaletteQuery(int idx, unsigned char* r, unsigned char* g, unsigned char* b)",
+    "GPaletteModify(int idx, unsigned char r, unsigned char g, unsigned char b, int redraw)",
+    "GPaletteReset()",
+    "GRedrawAllImages()",
+    "LWXGL_KEY_LEFT, LWXGL_KEY_RIGHT, LWXGL_KEY_UP, LWXGL_KEY_DOWN, LWXGL_KEY_FN (key constants)"
+  ]
+}

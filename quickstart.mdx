@@ -1,47 +1,145 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get started with LWXGL in minutes"
+sidebarTitle: "Quickstart"
+description: "Open an X11 window, add a button and text label, and run a frame-capped loop with LWXGL in under 25 lines of C."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+By the end of this page you will have a running LWXGL application that opens a 640×400 X11 window, displays a text label, and shows a clickable button — all from a single C source file. The complete example is under 25 lines and requires no build system beyond a single `gcc` invocation.
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+## Build a Hello World Window
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Include the header and set up your compile command">
+    LWXGL's entire public API is exposed through one header. Add it to your source file:
+
+    ```c
+    #include <libLWXGL.h>
+    ```
+
+    Compile your program by linking against `-lLWXGL`:
 
     ```bash
-    npm install your-package
+    gcc -o hello hello.c -lLWXGL
     ```
+
+    No additional `-I` or `-L` flags are needed when LWXGL is installed to the default system paths via `make install`.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash
-    your-cli init
+  <Step title="Create the window">
+    Call `GCreateWindow` before doing anything else. It opens the X11 display connection, allocates the palette colors, and maps a fixed-size window on screen:
+
+    ```c
+    if (GCreateWindow(640, 400, "Hello LWXGL", 0) != 0) {
+        return 1;
+    }
     ```
+
+    The four parameters are:
+
+    | Parameter | Type | Description |
+    |-----------|------|-------------|
+    | `w` | `int` | Window width in pixels |
+    | `h` | `int` | Window height in pixels |
+    | `name` | `const char*` | Window title bar text |
+    | `bgcol` | `int` | Background color palette index (0–15) |
+
+    <Note>
+      `GCreateWindow` returns `0` on success. Other return values indicate a specific failure:
+      - `1` — No X11 display available (`$DISPLAY` not set or server unreachable)
+      - `2` — Required bitmap font (`9x15`) could not be loaded
+      - `3` — A window is already open (only one window is supported at a time)
+    </Note>
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
+  <Step title="Add UI elements">
+    UI elements are identified by an integer `id` you assign. Add a text label and a button:
+
+    ```c
+    GCreateText(0, 20, 20, 15, "Hello, World!");
+    GCreateButton(1, 20, 60, 120, 30, 0x70, 0x80, 0x90, "Click Me", on_click);
     ```
+
+    **`GCreateText(id, x, y, color, text)`** — renders a static text string at position `(x, y)` in the given palette color index.
+
+    **`GCreateButton(id, x, y, w, h, u, hvr, p, label, onclick)`** — creates a labeled button with three packed color bytes for its visual states and a callback function pointer.
+
+    #### Packed color byte format
+
+    The `u`, `hvr`, and `p` parameters each encode two palette indices in a single byte using the nibble convention used throughout LWXGL:
+
+    - **High nibble** (`>> 4`): border / outline color index
+    - **Low nibble** (`& 0x0F`): fill / background color index
+
+    For example:
+
+    | Value | High nibble | Low nibble | Meaning |
+    |-------|-------------|------------|---------|
+    | `0x70` | `7` = Light Gray | `0` = Black | Light gray border, black fill |
+    | `0x80` | `8` = Dark Gray | `0` = Black | Dark gray border, black fill (hover) |
+    | `0x90` | `9` = Light Blue | `0` = Black | Light blue border, black fill (pressed) |
+
+    The three states map to: `u` = unpressed/idle, `hvr` = mouse hover, `p` = mouse pressed.
+  </Step>
+
+  <Step title="Run the frame-capped loop">
+    `GSimpleWindowLoop` drives the entire event-dispatch and render cycle at the requested frame rate. It blocks until the window is closed:
+
+    ```c
+    GSimpleWindowLoop(60, NULL);
+    ```
+
+    - First argument: target frames per second (here, **60 FPS**)
+    - Second argument: optional `void (*on_every)(int tick)` callback invoked once per frame. Pass `NULL` if you have no per-frame logic.
+
+    <Tip>
+      Press **F12** at runtime to toggle the debug overlay. It shows the live FPS counter and a rolling 60-frame chart of per-frame work time in microseconds — useful for identifying frame budget problems.
+    </Tip>
+  </Step>
+
+  <Step title="Clean up">
+    After `GSimpleWindowLoop` returns (the user closed the window), release all X11 resources:
+
+    ```c
+    GTerminateWindow();
+    ```
+
+    This frees all elements, the graphics context, the double-buffer pixmap, the palette color allocations, and closes the display connection.
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Complete Example
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+```c
+#include <libLWXGL.h>
+#include <stdio.h>
+
+void on_click(void) {
+    printf("Button clicked!\n");
+}
+
+int main(void) {
+    if (GCreateWindow(640, 400, "Hello LWXGL", 0) != 0) {
+        return 1;
+    }
+
+    GCreateText(0, 20, 20, 15, "Hello, World!");
+    GCreateButton(1, 20, 60, 120, 30, 0x70, 0x80, 0x90, "Click Me", on_click);
+
+    GSimpleWindowLoop(60, NULL);
+    GTerminateWindow();
+    return 0;
+}
+```
+
+Compile and run:
+
+```bash
+gcc -o hello hello.c -lLWXGL
+./hello
+```
+
+You should see a black 640×400 window titled **Hello LWXGL** with a white "Hello, World!" label and a "Click Me" button. Clicking the button prints `Button clicked!` to your terminal. Close the window to exit.
+
+---
+
+Next, read the **Core Concepts** to understand the window lifecycle, color palette, and element system in depth.
